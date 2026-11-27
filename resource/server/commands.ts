@@ -37,7 +37,7 @@ addCommand(
 );
 
 // The text floats over the player's head for the players around (client `me.ts`): /me an action, /do a fact about
-// the scene (Kora's kora_chat /do, GPL-3.0), drawn in another colour.
+// the scene (esx_rpchat's /do), drawn in another colour.
 for (const kind of ["me", "do"] as const)
   addCommand(
     kind,
