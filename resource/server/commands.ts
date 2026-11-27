@@ -14,9 +14,13 @@ const message = {
 const near = (source: number) => [
   ...new Set([source, ...playersNear(source, RANGE)]),
 ];
-// oxlint-disable-next-line no-control-regex
+// Control characters out, and GTA text codes (`~n~`, `~r~`, `~BLIP_...~`): /me and /do are drawn over heads.
 const clean = (text: string) =>
-  text.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  text
+    // oxlint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/~[^~]*~/g, "")
+    .trim();
 
 addCommand(
   "ooc",
