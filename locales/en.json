@@ -40,6 +40,7 @@
   "UI_PLACEHOLDER_COMMAND": "Write a command without /",
   "COMMAND_OOC": "Out of character message to the players around you",
   "COMMAND_ME": "Show an action over your head (\"lights a cigarette\")",
+  "COMMAND_DO": "Describe the scene over your head (\"the door is locked\")",
   "COMMAND_P_MESSAGE": "Text",
   "MSG_OOC": "OOC | {0}"
 }

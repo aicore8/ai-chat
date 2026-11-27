@@ -11,7 +11,10 @@ const SHOW_MS = 7000;
 const DRAW_METRES = 25;
 
 /** /me texts over players' heads: one per player, drawn while any is showing. */
-const shown = new Map<number, { text: string; until: number }>();
+const shown = new Map<
+  number,
+  { text: string; until: number; kind: "me" | "do" }
+>();
 const frame = every(0, draw, { active: false, name: "me" });
 
 function draw(): void {
@@ -30,7 +33,8 @@ function draw(): void {
     SetTextFont(4);
     SetTextCentre(true);
     SetTextOutline();
-    SetTextColour(255, 255, 255, 230);
+    if (me.kind === "do") SetTextColour(140, 200, 255, 230);
+    else SetTextColour(255, 255, 255, 230);
     BeginTextCommandDisplayText("STRING");
     AddTextComponentSubstringPlayerName(me.text);
     EndTextCommandDisplayText(sx, sy);
@@ -41,14 +45,16 @@ function draw(): void {
 onServerEvent(
   EVENTS.me,
   {
-    args: ([id, text]) => {
+    args: ([id, text, kind]) => {
       const serverId = readId(id);
       const value = readText(text, 120);
-      return serverId !== null && value ? [serverId, value] : null;
+      return serverId !== null && value
+        ? ([serverId, value, kind === "do" ? "do" : "me"] as const)
+        : null;
     },
   },
-  (serverId, text) => {
-    shown.set(serverId, { text, until: GetGameTimer() + SHOW_MS });
+  (serverId, text, kind) => {
+    shown.set(serverId, { text, until: GetGameTimer() + SHOW_MS, kind });
     frame.set(true);
   },
 );

@@ -36,14 +36,23 @@ addCommand(
   },
 );
 
-// The text floats over the player's head for the players around (client `me.ts`).
-addCommand(
-  "me",
-  { help: Locale("COMMAND_ME"), params: [message] },
-  (source, args) => {
-    const text = clean(args.message).slice(0, 120);
-    if (source <= 0 || !text) return;
-    for (const target of near(source)) emitNet(EVENTS.me, target, source, text);
-    aiLog("messages", `[me] ${text}`, { source, metadata: { channel: "me" } });
-  },
-);
+// The text floats over the player's head for the players around (client `me.ts`): /me an action, /do a fact about
+// the scene (Kora's kora_chat /do, GPL-3.0), drawn in another colour.
+for (const kind of ["me", "do"] as const)
+  addCommand(
+    kind,
+    {
+      help: Locale(kind === "me" ? "COMMAND_ME" : "COMMAND_DO"),
+      params: [message],
+    },
+    (source, args) => {
+      const text = clean(args.message).slice(0, 120);
+      if (source <= 0 || !text) return;
+      for (const target of near(source))
+        emitNet(EVENTS.me, target, source, text, kind);
+      aiLog("messages", `[${kind}] ${text}`, {
+        source,
+        metadata: { channel: kind },
+      });
+    },
+  );
