@@ -9,6 +9,7 @@ import type {
   ChatMessage,
   Settings,
   Suggestion,
+  Visibility,
 } from "../../../resource/common/chat";
 
 export interface Line {
@@ -24,6 +25,7 @@ interface ChatState {
   inputOpen: boolean;
   /** Screen clock of the last message (the list fades out after `fadeSeconds`). */
   lastAt: number;
+  visibility: Visibility;
 }
 
 const initialState: ChatState = {
@@ -39,6 +41,7 @@ const initialState: ChatState = {
   suggestions: {},
   inputOpen: false,
   lastAt: 0,
+  visibility: "fade",
 };
 let nextId = 0;
 
@@ -78,6 +81,9 @@ const chat = createSlice({
     cleared(state) {
       state.lines = [];
     },
+    visibilitySet(state, action: PayloadAction<Visibility>) {
+      state.visibility = action.payload;
+    },
     inputSet(state, action: PayloadAction<boolean>) {
       state.inputOpen = action.payload;
       if (!action.payload) state.lastAt = Date.now();
@@ -85,8 +91,14 @@ const chat = createSlice({
   },
 });
 
-export const { setup, messageAdded, suggestionsChanged, cleared, inputSet } =
-  chat.actions;
+export const {
+  setup,
+  messageAdded,
+  suggestionsChanged,
+  cleared,
+  inputSet,
+  visibilitySet,
+} = chat.actions;
 
 export const store = configureStore({ reducer: { chat: chat.reducer } });
 export type RootState = ReturnType<typeof store.getState>;

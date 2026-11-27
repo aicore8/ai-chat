@@ -13,6 +13,7 @@ Chat: channels from the admin panel (everyone, players nearby, jobs / gangs), co
 - Suggestions are a per-player delta of the server commands the player's ACE allows (`server/suggestions.ts`), refreshed when the screen loads and after resources start or stop. Lib `addCommand` sends its own described suggestions (`chat:addSuggestions`); the store never lets ai-chat's help-less entry replace a described one.
 - No database: messages are routed and forgotten; logs go through ai-core (channel `messages`).
 - The NUI draws nothing while hidden: it fades out `fadeSeconds` after the last message (one timeout, no interval).
+- The player picks how messages show with the keybind `chat_visibility` (default F7): fade (default), stay on screen, or hidden; kept in this client's KVP `ai-chat:visibility`, sent to the NUI at setup, told with a notification. The input always shows while open. From WHIP's whip_chat `toggleChat` (LGPL-3.0).
 
 ## Contracts
 

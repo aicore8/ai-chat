@@ -1,5 +1,9 @@
 {
   "KEYBIND_OPEN": "Open the chat",
+  "KEYBIND_VISIBILITY": "Chat messages: fade, stay or hide",
+  "CHAT_VISIBILITY_FADE": "Chat messages fade away",
+  "CHAT_VISIBILITY_SHOWN": "Chat messages stay on screen",
+  "CHAT_VISIBILITY_HIDDEN": "Chat messages are hidden",
   "MSG_JOINED": "{0} joined.",
   "MSG_LEFT": "{0} left ({1}).",
   "UI_PLACEHOLDER": "Write a message, / for commands",

@@ -18,6 +18,7 @@ import {
   store,
   suggestionsChanged,
   useAppSelector,
+  visibilitySet,
 } from "./store/chat";
 
 type Data<A extends NuiMessage["action"]> = Extract<
@@ -36,15 +37,21 @@ const onSuggestions = (data: Data<"suggestions">) =>
 const onClear = () => store.dispatch(cleared());
 const onOpenInput = () => store.dispatch(inputSet(true));
 const onCloseInput = () => store.dispatch(inputSet(false));
+const onVisibility = (data: Data<"visibility">) =>
+  store.dispatch(visibilitySet(data));
 
 const SETUP_MOCK = { mockData: MOCK_SETUP };
 const SUGGESTIONS_MOCK = { mockData: MOCK_SUGGESTIONS, mockDelay: 50 };
 
-/** The chat: visible while typing and for a few seconds after a new message; otherwise nothing is drawn. */
+/**
+ * The chat: visible while typing, and by the player's choice for a few seconds after a new message, always, or never;
+ * otherwise nothing is drawn.
+ */
 export function App() {
   const inputOpen = useAppSelector((s) => s.chat.inputOpen);
   const lastAt = useAppSelector((s) => s.chat.lastAt);
   const fade = useAppSelector((s) => s.chat.settings.fadeSeconds);
+  const visibility = useAppSelector((s) => s.chat.visibility);
   const [, tick] = useState(0);
 
   useNuiEvent("setup", onSetup, SETUP_MOCK);
@@ -53,6 +60,7 @@ export function App() {
   useNuiEvent("clear", onClear);
   useNuiEvent("openInput", onOpenInput);
   useNuiEvent("closeInput", onCloseInput);
+  useNuiEvent("visibility", onVisibility);
 
   useEffect(() => {
     void fetchNui("ready", undefined, { mockData: { ok: true } });
@@ -63,14 +71,17 @@ export function App() {
 
   // One re-render when the fade time passes (no interval while hidden).
   useEffect(() => {
-    if (inputOpen) return;
+    if (inputOpen || visibility !== "fade") return;
     const left = lastAt + fade * 1000 - Date.now();
     if (left <= 0) return;
     const timer = setTimeout(() => tick((n) => n + 1), left);
     return () => clearTimeout(timer);
-  }, [inputOpen, lastAt, fade]);
+  }, [inputOpen, lastAt, fade, visibility]);
 
-  const visible = inputOpen || Date.now() - lastAt < fade * 1000;
+  const visible =
+    inputOpen ||
+    visibility === "shown" ||
+    (visibility === "fade" && Date.now() - lastAt < fade * 1000);
   return (
     <div
       className={`fixed top-[4vh] left-[2.4vh] flex w-[56vh] flex-col gap-[0.8vh] transition-opacity duration-300 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}

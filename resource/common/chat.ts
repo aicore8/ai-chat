@@ -162,6 +162,10 @@ export function toSuggestion(v: unknown): Suggestion | null {
   };
 }
 
+/** How the message list shows: fades out after new lines (default), stays on screen, or is hidden. */
+export type Visibility = "fade" | "shown" | "hidden";
+export const VISIBILITIES: readonly Visibility[] = ["fade", "shown", "hidden"];
+
 /** Client -> NUI messages. */
 export type NuiMessage =
   | {
@@ -176,6 +180,8 @@ export type NuiMessage =
   | { action: "suggestions"; data: { add: Suggestion[]; remove: string[] } }
   | { action: "clear"; data: null }
   | { action: "openInput"; data: null }
+  /** The player's own choice (kept in this client's KVP). */
+  | { action: "visibility"; data: Visibility }
   /** Another screen took the focus away: the input closes. */
   | { action: "closeInput"; data: null }
   | { action: "closeInput"; data: null };

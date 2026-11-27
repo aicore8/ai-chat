@@ -5,6 +5,7 @@ import {
   type Job,
   Keybind,
   loadLocaleTexts,
+  notify,
   onMembershipChange,
 } from "@aicore8/lib/client";
 import { NUI_LAYER } from "@aicore8/shared";
@@ -16,9 +17,23 @@ import {
   type ChatMessage,
   type NuiMessage,
   type Suggestion,
+  type Visibility,
+  VISIBILITIES,
 } from "common/chat";
 
 const content = new ChatContent(new AdminWorld(["settings", "channels"]));
+
+/** The player's choice of how messages show, kept on this client (WHIP's whip_chat toggleChat, LGPL-3.0). */
+const VISIBILITY_KVP = "ai-chat:visibility";
+const VISIBILITY_TEXT = {
+  fade: "CHAT_VISIBILITY_FADE",
+  shown: "CHAT_VISIBILITY_SHOWN",
+  hidden: "CHAT_VISIBILITY_HIDDEN",
+} as const;
+const savedVisibility = (): Visibility => {
+  const saved = GetResourceKvpString(VISIBILITY_KVP);
+  return VISIBILITIES.find((v) => v === saved) ?? "fade";
+};
 
 /**
  * The chat screen: messages from every source the FiveM chat resource accepts, command suggestions, channels the
@@ -51,6 +66,10 @@ class Chat {
         settings: content.settings,
         channels: this.channels(),
       },
+    } satisfies NuiMessage);
+    SendNUIMessage({
+      action: "visibility",
+      data: savedVisibility(),
     } satisfies NuiMessage);
     for (const message of this.queue) SendNUIMessage(message);
     this.queue = [];
@@ -86,6 +105,15 @@ class Chat {
     if (this.scriptModes.delete(name)) this.resetup();
   }
 
+  /** Next of fade → shown → hidden, saved and told with a notification (a hidden list says nothing itself). */
+  cycleVisibility(): void {
+    const next =
+      VISIBILITIES[(VISIBILITIES.indexOf(savedVisibility()) + 1) % 3] ?? "fade";
+    SetResourceKvp(VISIBILITY_KVP, next);
+    this.send({ action: "visibility", data: next });
+    notify(Locale(VISIBILITY_TEXT[next]), "info");
+  }
+
   openInput(): void {
     if (this.inputOpen || IsPauseMenuActive()) return;
     this.inputOpen = true;
@@ -117,6 +145,13 @@ new Keybind({
   description: Locale("KEYBIND_OPEN"),
   defaultKey: "T",
   onPressed: () => chat.openInput(),
+});
+
+new Keybind({
+  name: "chat_visibility",
+  description: Locale("KEYBIND_VISIBILITY"),
+  defaultKey: "F7",
+  onPressed: () => chat.cycleVisibility(),
 });
 
 type NuiReply = (r: unknown) => void;
