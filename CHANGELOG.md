@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/aicore8/ai-chat/compare/v0.1.7...v0.2.0) (2026-11-28)
+
+
+### New Features
+
+* /do, a scene line over the player's head next to /me ([a9fce8f](https://github.com/aicore8/ai-chat/commit/a9fce8f6974440724ef7b7efb11908c3c728cbaf))
+* the player chooses whether chat messages fade, stay or hide (keybind, kept per client) ([95fd9ce](https://github.com/aicore8/ai-chat/commit/95fd9ce9f71f10f7bcf9c12250fad10650b590f9))
+
+
+### Bug Fixes
+
+* strip GTA text codes from /ooc, /me and /do ([56ab23c](https://github.com/aicore8/ai-chat/commit/56ab23c4dc17697ab176e9c022f7ea9b9720094a))
+
+
+### Documentation
+
+* /do comes from esx_rpchat, not Kora ([17106c5](https://github.com/aicore8/ai-chat/commit/17106c52241a2ddc1dff3664c9821443db7c528c))
+
 ## [0.1.7](https://github.com/aicore8/ai-chat/compare/v0.1.6...v0.1.7) (2026-11-18)
 
 
