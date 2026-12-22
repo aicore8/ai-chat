@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/aicore8/ai-chat/compare/v0.2.0...v0.2.1) (2026-12-22)
+
+
+### Performance
+
+* **ui:** ship the variable Inter and Unbounded fonts, 11 font files instead of 64 ([d873fb3](https://github.com/aicore8/ai-chat/commit/d873fb354818a0f3161307c7eecd010f94fde681))
+
 ## [0.2.0](https://github.com/aicore8/ai-chat/compare/v0.1.7...v0.2.0) (2026-11-28)
 
 
